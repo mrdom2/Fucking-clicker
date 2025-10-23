@@ -89,7 +89,7 @@ app.post("/api/score", async (req, res) => {
 app.post("/api/score", async (req, res) => {
   console.log("📩 Получен запрос:", req.body);
 
-  const { telegram_id, score } = req.body;
+  const { telegram_id, name, score } = req.body;
   if (!telegram_id) {
     return res.status(400).json({ error: "telegram_id отсутствует" });
   }
@@ -97,6 +97,7 @@ app.post("/api/score", async (req, res) => {
   try {
     const player = await Player.findOneAndUpdate(
       { telegram_id },
+      { name },
       { $set: { score } },
       { upsert: true, new: true }
     );
