@@ -52,25 +52,34 @@ function checkTelegramAuth(initData) {
 
 // --- Сохранение очков ---
 app.post("/api/score", async (req, res) => {
-  console.log("📩 Получен запрос:", req.body);
+  const { initData, score } = req.body;
+  if (!initData || typeof score !== "number") {
+    return res.status(400).json({ ok: false, error: "Invalid data" });
+  }
 
-  const { telegram_id, score } = req.body;
-  if (!telegram_id) {
-    return res.status(400).json({ error: "telegram_id отсутствует" });
+  const user = checkTelegramAuth(initData);
+  if (!user) {
+    return res.status(403).json({ ok: false, error: "Auth failed" });
   }
 
   try {
-    const player = await Player.findOneAndUpdate(
-      { telegram_id },
-      { $set: { score } },
-      { upsert: true, new: true }
-    );
+    const existing = await Player.findOne({ telegram_id: user.id });
 
-    console.log("✅ Сохранено:", player);
-    res.json({ success: true, player });
+    if (!existing) {
+      await Player.create({
+        telegram_id: user.id,
+        name: user.first_name,
+        score
+      });
+    } else if (score > existing.score) {
+      existing.score = score;
+      await existing.save();
+    }
+
+    return res.json({ ok: true, user });
   } catch (err) {
-    console.error("❌ Ошибка при сохранении:", err);
-    res.status(500).json({ success: false, error: err.message });
+    console.error("Save error:", err);
+    return res.status(500).json({ ok: false, error: "DB error" });
   }
 });
 
