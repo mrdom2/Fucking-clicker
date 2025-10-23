@@ -19,7 +19,7 @@ mongoose.connect(MONGO_URI)
 // --- Модель игрока ---
 const playerSchema = new mongoose.Schema({
   telegram_id: { type: Number, required: true, unique: true },
-  name: String,
+  name: { type: String, default: "Unknown" },
   score: { type: Number, default: 0 }
 });
 
@@ -97,7 +97,7 @@ app.post("/api/score", async (req, res) => {
   try {
     const player = await Player.findOneAndUpdate(
       { telegram_id },
-      
+      { name },
       { $set: { score } },
       { upsert: true, new: true }
     );
