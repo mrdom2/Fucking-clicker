@@ -39,6 +39,17 @@
   <pre id="leaders"></pre>
 
   <script>
+
+
+fetch("/api/score", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ telegram_id: 123, score: 50 }),
+})
+.then(res => res.json())
+.then(data => console.log("✅ Ответ сервера:", data))
+.catch(err => console.error("❌ Ошибка запроса:", err));
+
     const tg = window.Telegram.WebApp;
     tg.expand();
 
