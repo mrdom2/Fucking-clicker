@@ -52,7 +52,7 @@ function checkTelegramAuth(initData) {
 
 // --- Сохранение очков ---
 
-/*
+
 app.post("/api/score", async (req, res) => {
   const { initData, score } = req.body;
   if (!initData || typeof score !== "number") {
@@ -84,9 +84,9 @@ app.post("/api/score", async (req, res) => {
     return res.status(500).json({ ok: false, error: "DB error" });
   }
 });
-*/
 
-app.post("/api/score", async (req, res) => {
+
+/*app.post("/api/score", async (req, res) => {
   console.log("📩 Получен запрос:", req.body);
 
   const { telegram_id, name, score } = req.body;
@@ -97,9 +97,7 @@ app.post("/api/score", async (req, res) => {
   try {
     const player = await Player.findOneAndUpdate(
       { telegram_id },
-      
       { $set: { score } },
-      { name },
       { upsert: true, new: true }
     );
 
@@ -109,7 +107,7 @@ app.post("/api/score", async (req, res) => {
     console.error("❌ Ошибка при сохранении:", err);
     res.status(500).json({ success: false, error: err.message });
   }
-});
+});*/
 
 
 // --- Таблица лидеров ---
