@@ -101,7 +101,7 @@ app.post("/api/score", async (req, res) => {
       { $set: { score } },
       { upsert: true, new: true }
     );
-console.log("✅ Сохранено1:", name);
+console.log("✅ Сохранено1:", typeof(name));
     console.log("✅ Сохранено:", player);
     res.json({ success: true, player });
   } catch (err) {
