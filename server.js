@@ -97,7 +97,7 @@ app.post("/api/score", async (req, res) => {
   try {
     const player = await Player.findOneAndUpdate(
       { telegram_id },
-      { $set: { name } },
+      
       { $set: { score } },
       { upsert: true, new: true }
     );
