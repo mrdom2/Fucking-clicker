@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <title>Telegram Clicker</title>
+  <meta charset="UTF-8" />
+  <title>Fucking Clicker</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     body {
@@ -11,42 +11,120 @@
       align-items: center;
       justify-content: center;
       height: 100vh;
-      font-family: sans-serif;
-      background: linear-gradient(to bottom right, #6ee7b7, #3b82f6);
+      font-family: "Inter", sans-serif;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
       color: white;
+      margin: 0;
+      overflow: hidden;
     }
-    h1 { margin-bottom: 20px; }
-    #score { font-size: 36px; margin: 20px 0; }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 2rem;
+    }
+
+    #score {
+      font-size: 2.5rem;
+      margin: 10px 0 20px;
+      font-weight: bold;
+    }
+
     button {
-      font-size: 24px;
-      padding: 15px 40px;
+      font-size: 1.2rem;
+      padding: 12px 30px;
       border: none;
       border-radius: 12px;
-      background: #2563eb;
+      background: #1e40af;
       color: white;
       cursor: pointer;
+      margin: 6px;
       transition: 0.2s;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
     }
-    button:hover { background: #1d4ed8; }
+
+    button:hover {
+      background: #1d4ed8;
+      transform: translateY(-2px);
+    }
+
+    #leaderboard {
+      width: 90%;
+      max-width: 400px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      margin-top: 20px;
+      display: none;
+      overflow: hidden;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: left;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.2);
+      font-weight: bold;
+    }
+
+    tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .rank {
+      font-weight: bold;
+      text-align: center;
+    }
+
+    #closeLeaderboard {
+      background: #ef4444;
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
-  <h1>Telegram Clicker 🖱️</h1>
+  <h1>Fucking Clicker 🖱️</h1>
   <div id="score">0</div>
-  <button id="clickBtn">Клик!</button>
-  <button id="saveBtn">Сохранить результат</button>
-  <button id="topBtn">Топ игроков</button>
-  <pre id="leaders"></pre>
+  <div>
+    <button id="clickBtn">Клик!</button>
+    <button id="saveBtn">Сохранить</button>
+    <button id="topBtn">🏆 Топ игроков</button>
+  </div>
+
+  <!-- Таблица лидеров -->
+  <div id="leaderboard">
+    <table id="leaderTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Имя</th>
+          <th>Очки</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button id="closeLeaderboard">Закрыть</button>
+  </div>
 
   <script>
-
     const tg = window.Telegram.WebApp;
     tg.expand();
 
     let score = 0;
     const scoreEl = document.getElementById('score');
-    const leadersEl = document.getElementById('leaders');
-    const user = tg.initDataUnsafe?.user || { id: 0, first_name: "Гость" };
+    const leaderboard = document.getElementById('leaderboard');
+    const tbody = document.querySelector('#leaderTable tbody');
 
     document.getElementById('clickBtn').onclick = () => {
       score++;
@@ -55,7 +133,7 @@
     };
 
     document.getElementById('saveBtn').onclick = async () => {
-      await fetch("/api/score", {
+      const res = await fetch("/api/score", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -63,13 +141,29 @@
           score
         })
       });
-      tg.showAlert("Результат сохранён!");
+
+      const data = await res.json();
+      if (data.ok) tg.showAlert(`Сохранено! Твой рекорд: ${score}`);
+      else tg.showAlert("Ошибка при сохранении 😢");
     };
 
     document.getElementById('topBtn').onclick = async () => {
       const res = await fetch("/api/leaderboard");
       const top = await res.json();
-      leadersEl.textContent = top.map((u, i) => `${i+1}. ${u.name} — ${u.score}`).join("\n");
+
+      tbody.innerHTML = top.map((p, i) => `
+        <tr>
+          <td class="rank">${i + 1}</td>
+          <td>${p.name}</td>
+          <td>${p.score}</td>
+        </tr>
+      `).join("");
+
+      leaderboard.style.display = "block";
+    };
+
+    document.getElementById('closeLeaderboard').onclick = () => {
+      leaderboard.style.display = "none";
     };
   </script>
 </body>
