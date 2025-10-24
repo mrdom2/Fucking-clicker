@@ -101,9 +101,7 @@ app.post("/api/score", async (req, res) => {
       { $set: { score } },
       { upsert: true, new: true }
     );
-console.log("✅ Сохранено1:", telegram_id);
-console.log("✅ Сохранено2:", name);
-console.log("✅ Сохранено3:", score);
+
     console.log("✅ Сохранено:", player);
     res.json({ success: true, player });
   } catch (err) {
